@@ -1,0 +1,7 @@
+{"video": "darwinop-robotis_train2_2", "frame": 2443, "agent": "Claude Code, claude-opus-5-5", "agent_version": "2.1.332", "date": "2026-12-01", "instruction": "2bbcd30c5c66",
+ "corrections": [
+  {"id": 7, "to": [425, 162], "basis": "estimated", "reason": "far-side left wrist, hidden under the person's black sleeve; the arm hangs down like the right arm, so the wrist is the right wrist mirrored about the neck, forearm length as the right one; the left hand shows below the sleeve; old point was on the person's white cuff"},
+  {"id": 14, "to": [350, 82], "basis": "visible", "reason": "center of the eye ring on the image-left side (robot faces the camera); old point was above the ring"},
+  {"id": 15, "to": [379, 79], "basis": "visible", "reason": "center of the eye ring on the image-right side; old point was at the upper left edge of the ring"}
+ ]
+}

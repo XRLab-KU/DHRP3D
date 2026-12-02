@@ -1,0 +1,7 @@
+# Sample fix list: the joints a person listed as wrong in these frames.
+# <set> <image file> <joints> <status: todo | accept | hold>
+
+robot  apollo-apptronik_train2_1174.png         6,7              todo
+robot  talos-pal_robotics_train_9836.png        6,7              todo
+robot  toro-dlr_train_259.png                   0,6,8,13,14,15   todo
+robot  darwinop-robotis_train2_2_2443.png       7,14,15          todo

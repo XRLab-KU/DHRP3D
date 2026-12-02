@@ -1,0 +1,46 @@
+{
+  "_README": [
+    "python image_infer.py -config configs/image_infer.json   (cwd = this repo; -input / -out_dir override the config)",
+    "input          : one image, or a folder: every image under it (any depth), one json per folder",
+    "out_dir        : output folder (not inside the input folder): <rel>/<folder name>.json, <rel>/vis/<stem>.jpg, summary.txt",
+    "models:",
+    "yolo_weights   : YOLO26-L pose checkpoint (16 joints), a path or relative to this repo",
+    "pear_ckpt      : PEAR training checkpoint (backbone, head, meta_cfg); the model is built from its meta_cfg; crop around the top-1 box (a with-bbox checkpoint, DATASET.use_bbox true); -pear_ckpt overrides",
+    "smplx_dir      : SMPL-X assets folder (see README)",
+    "device         : null = cuda (GPU 0), else e.g. 0 / 'cuda:1'",
+    "detection (top-1 only):",
+    "imgsz          : YOLO input, each image letterboxed to this square, as trained: 640",
+    "conf_thr       : the top-1 box needs score >= conf_thr, else the image has no robot (ann_valid false, no PEAR)",
+    "kpt_thr        : key v = 1 if YOLO keypoint conf >= kpt_thr and inside the image; also the YOLO joint drawing threshold",
+    "batch          : images per YOLO forward pass (PEAR runs per image)",
+    "vis:",
+    "vis            : true = write the overlay images",
+    "mesh_alpha     : mesh opacity on the image",
+    "draw_box       : the YOLO top-1 box",
+    "draw_score     : its score above the box (with draw_box)",
+    "draw_name      : the frame name (and \"no robot\") at the top left",
+    "draw_yolo_kpts : the YOLO 16 joints",
+    "draw_pear_kpts : the PEAR 16 joints projected with the predicted camera (yellow)"
+  ],
+
+  "input": "inputs/images",
+  "out_dir": "outputs/image",
+
+  "yolo_weights": "weights/yolo26l_dhrp_opose16_v3_1111.pt",
+  "pear_ckpt": "weights/smplx_ep100.pt",
+  "smplx_dir": "assets/SMPLX",
+  "device": null,
+
+  "imgsz": 640,
+  "conf_thr": 0.5,
+  "kpt_thr": 0.5,
+  "batch": 8,
+
+  "vis": true,
+  "mesh_alpha": 0.8,
+  "draw_box": true,
+  "draw_score": true,
+  "draw_name": true,
+  "draw_yolo_kpts": false,
+  "draw_pear_kpts": false
+}

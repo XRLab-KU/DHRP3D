@@ -1,0 +1,10 @@
+{"video": "toro-dlr_train", "frame": 259, "agent": "Claude Code, claude-opus-5-5", "agent_version": "2.1.332", "date": "2026-12-01", "instruction": "2bbcd30c5c66",
+ "corrections": [
+  {"id": 0, "to": [1320, 152], "basis": "estimated", "reason": "middle of the head front (no face on this head), as in the accepted frame 303; old point was on background in front of the head"},
+  {"id": 6, "to": [1256, 388], "basis": "estimated", "reason": "far elbow, hidden by the near upper arm; line of the far forearm, length as the near forearm; same placement as the accepted frame 303"},
+  {"id": 8, "to": [1251, 578], "basis": "visible", "reason": "near hip, center of the hip dome at the top of the near thigh; the thigh axis passes through it; old point was on the upper edge of the dome"},
+  {"id": 13, "to": [1228, 927], "basis": "estimated", "reason": "far ankle, hidden behind the near ankle; far foot plate and far ankle ring sit about (-15,-40) px from the near ones; old point was on the floor below the sole; low confidence"},
+  {"id": 14, "to": [1321, 134], "basis": "estimated", "reason": "head without eyes; upper head front above the nose, near side; old point was on background above the head"},
+  {"id": 15, "to": [1317, 130], "basis": "estimated", "reason": "head without eyes; upper head front above the nose, far side, almost on the near eye in profile; old point was on background above the head"}
+ ]
+}

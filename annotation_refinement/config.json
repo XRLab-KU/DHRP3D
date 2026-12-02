@@ -1,0 +1,27 @@
+{
+  "_README": [
+    "python annot_refine.py -step prepare | zoom | check | export   (cwd = this folder)",
+    "fix_list     : one image per line: <set> <image file> <joints> <todo | accept | hold>",
+    "image_annot  : model keypoints of the images (16 joints, x y v), matched to the fix list by file name",
+    "image_dir    : the images",
+    "header_json  : joint_names, joint_parents, joint_sigma, joint_k, num_classes, num_joints are copied from it",
+    "instruction  : common instruction for the agent; its core rules are repeated in every request, its sha goes in every response",
+    "out_dir      : frames/, requests/, zoom/, responses/, review/, check.txt, log.txt",
+    "export_dir   : annot/, train/, train_set_robot_failure_all.json; files of images no longer accepted are removed",
+    "box_margin   : export grows a box that misses a moved joint to that joint plus this x the longer box side",
+    "key_weight   : training weight written per joint, by basis (not read by the paper's training code)",
+    "length_ratio : check holds an image if a right / left bone pair differs by this factor or more",
+    "swap_frac    : check holds an image if a moved joint is closer than this x box size to the old position of its partner"
+  ],
+  "fix_list": "samples/fix_list.txt",
+  "image_annot": "samples/annotations.json",
+  "image_dir": "samples/images",
+  "header_json": "samples/header.json",
+  "instruction": "prompts/annot_fix_instruction.md",
+  "out_dir": "work",
+  "export_dir": "work/export",
+  "box_margin": 0.02,
+  "key_weight": {"model": 1.0, "visible": 1.0, "estimated": 1.0, "uncertain": 0.0},
+  "length_ratio": 1.4,
+  "swap_frac": 0.02
+}

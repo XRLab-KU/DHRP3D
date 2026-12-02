@@ -1,0 +1,6 @@
+{"video": "talos-pal_robotics_train", "frame": 9836, "agent": "Claude Code, claude-opus-5-5", "agent_version": "2.1.332", "date": "2026-12-01", "instruction": "2bbcd30c5c66",
+ "corrections": [
+  {"id": 6, "to": [604, 244], "basis": "estimated", "reason": "far elbow, hidden behind the box top and near gripper; at the bottom of the visible far upper arm (black link under the red shoulder ring); upper arm 81 px vs near 80"},
+  {"id": 7, "to": [681, 262], "basis": "estimated", "reason": "far wrist, hidden behind the box; far gripper fingertips show past the box end at x 718-744, y 248-278, so wrist one hand length (as the near hand) back from them; old forearm was only 20 px; forearm 79 px vs near 81"}
+ ]
+}

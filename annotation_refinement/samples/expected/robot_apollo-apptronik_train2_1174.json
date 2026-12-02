@@ -1,0 +1,6 @@
+{"video": "apollo-apptronik_train2", "frame": 1174, "agent": "Claude Code, claude-opus-5-5", "agent_version": "2.1.332", "date": "2026-12-01", "instruction": "2bbcd30c5c66",
+ "corrections": [
+  {"id": 6, "to": [1503, 678], "basis": "estimated", "reason": "far elbow, partly hidden by the near arm; start of the far forearm seen above the near forearm"},
+  {"id": 7, "to": [1604, 722], "basis": "visible", "reason": "end of the far forearm, base of the far hand just above the near hand"}
+ ]
+}
