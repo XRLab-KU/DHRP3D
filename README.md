@@ -23,8 +23,15 @@ pip install "git+https://github.com/facebookresearch/pytorch3d.git" --no-build-i
 
 2. Download the SMPL-X assets and the pretrained weights.
 
-- Assets: Download [DHRP3D assets](https://drive.google.com/file/d/1C4yztTBkOEeQj0EdXoEbdZFuU31MaitM/view?usp=sharing) and unzip it into the `assets` folder.
-- Weights: Download [DHRP3D weights](https://drive.google.com/file/d/1YEYST-b_w2-5LZ5qFqc4JPJubbKJcATQ/view?usp=sharing), unzip it, and place the two `.pt` files in `weights`.
+   To obtain the assets and pretrained weights, please visit the
+   [DHRP3D project page](https://xrlabku.webflow.io/papers/dhrp3d)
+   and complete the Google Form linked in the Data section.
+
+   Once you receive the download links:
+
+   - **Assets**: Download and unzip the assets into the `assets` folder.
+   - **Weights**: Download and unzip the pretrained weights, and place
+     the two `.pt` files in the `weights` folder.
 
 **Note**: Both zip files are password-protected. Please use the password provided to you (check the
 [project page](https://xrlabku.webflow.io/papers/dhrp3d)).
