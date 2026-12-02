@@ -153,5 +153,10 @@ to use it on your own images (needs only `numpy` and `opencv-python`).
 ## Citation
 
 ```bibtex
-<BibTeX entry>
+@misc{cha2026dhrp3d,
+  title  = {Real-Time 3D Pose Estimation of Diverse Humanoid Robots from a Single Image},
+  author = {Cha, Youngwoon and Heo, Seokhyeon and Oh, Yunseong and Kim, Hyungseok},
+  year   = {2026},
+  note   = {Citation information will be updated upon publication}
+}
 ```
