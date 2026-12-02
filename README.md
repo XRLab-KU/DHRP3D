@@ -10,15 +10,6 @@ Youngwoon Cha, Seokhyeon Heo, Yunseong Oh, Hyungseok Kim
   <img src="assets/img/teaser.png" width="800">
 </p>
 
-The top-1 robot of each image / video frame is detected by the finetuned YOLO26-L pose model, cropped, and passed to
-PEAR (ViT-H + transformer head, trained on the DeepRobot robot data), which predicts its SMPL-X body parameters and
-camera. The mesh is overlaid on the image / video and the parameters are written to a JSON.
-
-```
-image -> YOLO26-L (max_det 1) -> top-1 box -> square crop (box center, side max(w, h) x 1.25, 256 x 256)
-      -> PEAR -> SMPL-X global_orient, body_pose, betas + camera -> mesh, 16 joints -> overlay
-```
-
 ## Installation
 
 1. Install the dependencies (Tested with Python 3.10 and CUDA 12.8.)
