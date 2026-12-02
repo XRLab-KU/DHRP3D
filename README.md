@@ -49,7 +49,7 @@ assets/
         └── uv_mask512_with_faceid_smplx.npy
 weights/
 ├── yolo26l_dhrp_opose16_v3_1111.pt     YOLO26-L pose, 16 joints
-└── smplx_ep100.pt                      PEAR checkpoint (backbone, head, meta_cfg)
+└── smplx_ep100.pt                      Model checkpoint (backbone, head, meta_cfg)
 ```
 
 **Note**: The SMPL-X / FLAME files are under their own (MPI) licenses.
