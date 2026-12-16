@@ -151,10 +151,21 @@ to use it on your own images (needs only `numpy` and `opencv-python`).
 ## Citation
 
 ```bibtex
-@misc{cha2026dhrp3d,
-  title  = {Real-Time 3D Pose Estimation of Diverse Humanoid Robots from a Single Image},
+@article{cha2026dhrp3d,
+  title = {Real-Time 3D Pose Estimation of Diverse Humanoid Robots from a Single Image},
   author = {Cha, Youngwoon and Heo, Seokhyeon and Oh, Yunseong and Kim, Hyungseok},
-  year   = {2026},
-  note   = {Citation information will be updated upon publication}
+  journal = {Applied Sciences},
+  volume = {16},
+  number = {24},
+  articleno = {12417},
+  numpages = {27},
+  year = {2026},
+  issue_date = {December 2026},
+  month = {dec},
+  publisher = {MDPI},
+  address = {Basel, Switzerland},
+  keywords = {humanoid robots; monocular 3D pose estimation; human mesh recovery; parametric human model; dataset annotation},
+  doi = {https://doi.org/10.3390/app162412417},
+  url = {https://www.mdpi.com/2076-3417/16/24/12417}
 }
 ```
