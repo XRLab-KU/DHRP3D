@@ -1,7 +1,7 @@
 ## DHRP3D
 
 **Real-Time 3D Pose Estimation of Diverse Humanoid Robots from a Single Image**\
-Youngwoon Cha, Seokhyeon Heo, Yunseong Oh, Hyungseok Kim
+Youngwoon Cha, Seokhyeon Heo, Yunseong Oh, and Hyungseok Kim
 
 [![ProjectPage](https://img.shields.io/badge/-Project%20Page-lightgrey?logo=Google%20Chrome&color=informational&logoColor=white)](https://xrlabku.webflow.io/papers/dhrp3d)
 [![Youtube](https://img.shields.io/badge/-Youtube-red?logo=youtube&logoColor=white)](https://youtu.be/70PPg1X3aWg)
@@ -21,20 +21,15 @@ pip install -r requirements.txt
 pip install "git+https://github.com/facebookresearch/pytorch3d.git" --no-build-isolation
 ```
 
+**Note**: On Windows, install PyTorch3D from cmd, not PowerShell.
+
 2. Download the SMPL-X assets and the pretrained weights.
 
-   To obtain the assets and pretrained weights, please visit the
-   [DHRP3D project page](https://xrlabku.webflow.io/papers/dhrp3d)
-   and complete the Google Form linked in the Data section.
-
-   Once you receive the download links:
+   Complete the [Google Form][form] to receive the download links, then:
 
    - **Assets**: Download and unzip the assets into the `assets` folder.
    - **Weights**: Download and unzip the pretrained weights, and place
-     the two `.pt` files in the `weights` folder.
-
-**Note**: Both zip files are password-protected. Please use the password provided to you (check the
-[project page](https://xrlabku.webflow.io/papers/dhrp3d)).
+     the two `.pt` files in the `pretrained_models` folder.
 
 Make sure the files match the structure below (a missing SMPL-X file stops the run with its name).
 
@@ -44,22 +39,13 @@ assets/
     ├── SMPLX_NEUTRAL.npz
     ├── J_regressor_coco_smplx.npy
     ├── SMPLX_to_J14.pkl
-    ├── SMPL-X__FLAME_vertex_ids.npy
-    ├── MANO_SMPLX_vertex_ids.pkl
-    ├── flame_l_eyelid.npy, flame_r_eyelid.npy
-    ├── mediapipe_landmark_embedding.npz
-    ├── lbs_map_smplx_512.npy
-    ├── smplx_uv.obj
-    ├── smplx_faces.npy
-    ├── smplx_extra_joints.yaml, 203_landmark_embeding.npz
-    └── uv_masks/
-        └── uv_mask512_with_faceid_smplx.npy
-weights/
-├── yolo26l_dhrp_opose16_v3_1111.pt     YOLO26-L pose, 16 joints
-└── smplx_ep100.pt                      Model checkpoint (backbone, head, meta_cfg)
+    ├── smpl_mean_params.npz                training only
+    ├── common_body_verts.npz               evaluation only
+    └── common_head_verts.npz               evaluation only
+pretrained_models/
+├── detector.pt                         YOLO26-L pose, 16 joints
+└── dhrp3d.pt                           Model checkpoint (backbone, head, meta_cfg)
 ```
-
-**Note**: The SMPL-X / FLAME files are under their own (MPI) licenses.
 
 ## Demo
 
@@ -80,7 +66,7 @@ sets the models, the detection thresholds and what the overlay draws.
 ## Batch inference
 
 For many files, run from the repository root. Each script reads a JSON config (`-config`); `-input`, `-out_dir` and
-`-pear_ckpt` override it.
+`-ckpt` override it.
 
 ```Bash
 # images: one image, or a folder (every image under it, any depth)
@@ -113,7 +99,7 @@ annotation has `ann_valid: false` only and the overlay shows the image with "no 
 ## Output json
 
 ```
-joint_names, joint_parents, joint_sigma, joint_k, num_classes, num_joints   DeepRobot header (opose16)
+joint_names, joint_parents, joint_sigma, joint_k, num_classes, num_joints   DHRP3D header (opose16)
 yolo_weights, pear {ckpt, epoch, backbone_depth, embed_dim, head_depth}
 video, fps, width, height, num_frames                                       videos only
 body_model     SMPL-X, betas 200, hands mean pose, expression zero
@@ -139,6 +125,90 @@ annotations: [
 The mesh of an annotation is the SMPL-X body with `global_orient`, `body_pose`, `betas`, hands at the mean pose and zero
 expression, moved to the camera frame by `R X + T`. The 16 joints are the COCO-17 regressor joints (ears dropped) plus
 the SMPL-X neck.
+
+## Dataset
+
+1. Complete the [Google Form][form] (the same form as in Installation) to receive the download links, then:
+
+   - **Annotations**: Download `annot.zip` (`train.json`, `valid.json`, `test.json`, `frames.csv`) and unzip it
+     into `data/DHRP3D/`.
+   - **eve-1x_test2, eve-1x_train4**: Their source videos are unavailable on YouTube, so their frames are provided
+     here. Download `data.zip` and unzip it into `data/`; the frames go to `data/DHRP3D/test/` and
+     `data/DHRP3D/train/robot/`.
+
+2. Download the YouTube source videos and extract the annotated frames listed in `frames.csv` (from the
+   repository root):
+
+```Bash
+python tools/prepare_dataset.py
+```
+
+   The frames go to `data/DHRP3D/` and the source videos to `data/sources/`. Failed downloads are listed in
+   `data/failed.txt` with how to get them; re-running resumes.
+
+3. Complete the [Google Form][images-form] to download the `real`, `fake` and `synthetic` images, and put them into
+   `data/DHRP3D/train/`.
+
+`data/DHRP3D/` then looks like this:
+
+```
+data/DHRP3D/
+├── train.json, valid.json, test.json, frames.csv
+├── test/<video>/<N>.jpg
+└── train/
+    ├── robot/<video>/<N>.jpg
+    └── real/, fake/, synthetic/
+```
+
+**Note**: The frames from YouTube are not pixel-identical to the original images (YouTube re-encodes the videos), so
+evaluation results can differ slightly from the paper.
+
+## Training
+
+`train.py` trains the 3D pose model used for inference. The training code is in `dhrp3d/utils/train/`.
+
+1. Download the ViTPose-H weights (MS COCO, 256x192, classic decoder) from the
+   [ViTPose model zoo](https://github.com/ViTAE-Transformer/ViTPose#results-from-this-repo-on-ms-coco-val-set-single-task-training)
+   ([OneDrive](https://1drv.ms/u/s!AimBgYV7JjTlgShLMI-kkmvNfF_h?e=dEhGHe)), rename it to `vitpose-h.pth` and place it
+   in `pretrained_models/`.
+
+2. Set `data_root` in `configs/train.yaml` (`DATASET.sources`) to the dataset folder (`data/DHRP3D`, see
+   [Dataset](#dataset)). It holds `train.json`, `valid.json` and the images.
+   Each annotation needs `img` (relative to `data_root`), `bbox`, `smplx.pose`, `smplx.shape` and `smplx.smplx_kpts`.
+
+3. Train (from the repository root):
+
+```Bash
+python train.py -config configs/train.yaml -devices 0            # GPU 0
+```
+
+Outputs go to `outputs/train/<YYYYMMDD_HHMMSS>/`:
+- `config.yaml`: config used
+- `writers/`: tensorboard logs
+- `visual_train/`, `visual_val/`: GT vs. prediction
+- `stage1_checkpoints/`: checkpoints
+
+To run inference with a trained checkpoint, pass `-ckpt <checkpoint>`.
+
+## Evaluation
+
+`eval.py` evaluates the model on the DHRP3D test set and reports MPJPE, PA-MPJPE, PVE and PA-PVE (mm) for All,
+Body and Head. The evaluation code is in `dhrp3d/utils/eval/`.
+
+1. Set `data_root` in `configs/eval.json` (default `data/DHRP3D`, see [Dataset](#dataset)). It holds `test.json`
+   (GT) and the images it names.
+
+2. Evaluate (from the repository root):
+
+```Bash
+python eval.py -config configs/eval.json
+```
+
+Outputs go to `outputs/eval/`:
+- `test_pred.json`: predictions (see [Output json](#output-json))
+- `eval.txt`: metrics
+
+`-data_root`, `-ckpt` and `-out_dir` override the config, and `-skip_infer` evaluates the existing predictions again.
 
 ## AI-Assisted Correction
 
@@ -169,3 +239,6 @@ to use it on your own images (needs only `numpy` and `opencv-python`).
   url = {https://www.mdpi.com/2076-3417/16/24/12417}
 }
 ```
+
+[form]: https://docs.google.com/forms/d/e/1FAIpQLSdnBUH0awYqyU-oUI6gsg_-WNlWULdZb-eksVcQfuxrVs0XiQ/viewform?usp=dialog
+[images-form]: https://forms.gle/otcm6saJJcYmaoUV9

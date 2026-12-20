@@ -19,7 +19,7 @@ class DHRP3D:
         self.ya = yolo_args(cfg)
         dev = cfg.get('device')
         dev = 'cuda' if dev is None else (f'cuda:{dev}' if isinstance(dev, int) or str(dev).isdigit() else dev)
-        self.pear = PEAR(repo_path(cfg['pear_ckpt']), repo_path(cfg['smplx_dir']), device=dev)
+        self.pear = PEAR(repo_path(cfg['ckpt']), repo_path(cfg['smplx_dir']), device=dev)
         self.renderer = MeshRenderer(self.pear.faces)
         self.t = dict(yolo=[], pear=[], render=[])
 

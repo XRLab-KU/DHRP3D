@@ -1,5 +1,5 @@
 """The 16-joint DHRP skeleton (opose16: OpenPose order without the ears) predicted by the model, and the header of
-the DeepRobot-format annotation json (copied from DeepRobot_dataset2024_v3/test_set_robot_all.json)."""
+the DHRP3D-format annotation json (copied from DeepRobot_dataset2024_v3/test_set_robot_all.json)."""
 
 JOINT_NAMES = ['Nose', 'Neck', 'RShoulder', 'RElbow', 'RWrist', 'LShoulder', 'LElbow', 'LWrist',
                'RHip', 'RKnee', 'RAnkle', 'LHip', 'LKnee', 'LAnkle', 'REye', 'LEye']

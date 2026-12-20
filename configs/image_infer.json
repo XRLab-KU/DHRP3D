@@ -5,7 +5,7 @@
     "out_dir        : output folder (not inside the input folder): <rel>/<folder name>.json, <rel>/vis/<stem>.jpg, summary.txt",
     "models:",
     "yolo_weights   : YOLO26-L pose checkpoint (16 joints), a path or relative to this repo",
-    "pear_ckpt      : PEAR training checkpoint (backbone, head, meta_cfg); the model is built from its meta_cfg; crop around the top-1 box (a with-bbox checkpoint, DATASET.use_bbox true); -pear_ckpt overrides",
+    "ckpt           : model checkpoint (backbone, head, meta_cfg); the model is built from its meta_cfg; crop around the top-1 box (a with-bbox checkpoint, DATASET.use_bbox true); -ckpt overrides",
     "smplx_dir      : SMPL-X assets folder (see README)",
     "device         : null = cuda (GPU 0), else e.g. 0 / 'cuda:1'",
     "detection (top-1 only):",
@@ -26,8 +26,8 @@
   "input": "inputs/images",
   "out_dir": "outputs/image",
 
-  "yolo_weights": "weights/yolo26l_dhrp_opose16_v3_1111.pt",
-  "pear_ckpt": "weights/smplx_ep100.pt",
+  "yolo_weights": "pretrained_models/detector.pt",
+  "ckpt": "pretrained_models/dhrp3d.pt",
   "smplx_dir": "assets/SMPLX",
   "device": null,
 

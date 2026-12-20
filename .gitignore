@@ -2,8 +2,11 @@ __pycache__/
 *.pyc
 inputs/
 outputs/
+data/
 .vscode/
 .idea/
-weights/
+pretrained_models/
 assets/SMPLX/
 *.zip
+cookies*.txt
+frames.csv

@@ -1,0 +1,62 @@
+MODEL:
+    NAME: 'DHRP3D_train'
+    smplx_dir: 'assets/SMPLX'   # SMPL-X assets (README) + smpl_mean_params.npz (head init)
+
+
+# ViTPose official configs (https://github.com/ViTAE-Transformer/ViTPose)
+#               s       b       l       h
+# depth         12      12      24      32
+# drop_path     0.1     0.3     0.5     0.55
+# embed_dim     384     768     1024    1280
+# mlp_ratio     4       4       4       4
+# num_heads     12      12      16      16
+# patch_size    16      16      16      16
+BACKBONE:
+    depth : 32
+    drop_path_rate : 0.55
+    embed_dim : 1280
+    img_size : [256, 192]
+    mlp_ratio : 4
+    num_heads : 16
+    patch_size : 16
+    qkv_bias : True
+    ratio : 1
+    use_checkpoint : False
+    backbone_ckpt : "pretrained_models/vitpose-h.pth"
+
+HEAD:
+    context_dim : 1280
+    depth  : 6
+    dim_head : 64
+    dropout : 0.0
+    emb_dropout : .0
+    heads : 8
+    mlp_dim : 1024
+    norm : 'layer'
+
+TRAIN:
+    batch_size: 16  # 48 GB for 48
+    num_workers: 8
+    num_epochs: 100
+    val_interval: 1    # epochs
+    save_interval: 10   # epochs; train visualization uses the same interval
+    lr: 1.0e-5
+    weight_decay: 1.0e-4   # AdamW: w -= lr * weight_decay * w every step
+    # constant lr (same as PEAR). StepLR: add lr_step_size (epochs) and lr_gamma
+
+DATASET:
+    NAME: 'Robot'
+    use_bbox: true   # true: crop around the bbox (longer side x 1.2) / false: whole image padded to a square
+    augment:                       # train split only
+        enable: true               # false: no augmentation even for train
+        flip_rate: 0.5             # horizontal flip probability (0: no flip)
+        rot_rate: 0.6              # probability of applying rotation
+        scale_range: [0.7, 1.3]    # crop size multiplier; >1 person smaller, <1 person larger (may be cut)
+        trans_range: [-0.02, 0.02] # center shift, relative to bbox size
+        rot_range: [-60, 60]       # degrees
+        color_range: [0.8, 1.2]    # per-channel RGB multiplier
+        extreme_crop_rate: 0.1     # PEAR extreme crop probability (0: off)
+    sources:
+        - type: 'robot'
+          data_root: 'data/DHRP3D'
+          ratio: 1.0

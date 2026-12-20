@@ -3,8 +3,9 @@
 The model is built from the meta_cfg saved in the training checkpoint and loaded strictly (any missing, unexpected or
 mis-shaped key stops), so the architecture always matches the weights (HEAD depth 6 for the DHRP checkpoints).
 
-Crop = training crop (Humanoid dataset/base_dataset.py + dataset_utils.get_example without augmentation, with bbox):
-a square of side max(w, h) * 1.25 centered on the top-1 box (robot_dataset.parse_robot), not clipped to the image, cv2.warpAffine INTER_LINEAR with black borders, RGB / 255; the model then normalizes with the
+Crop = the training crop (dhrp3d/utils/train base_dataset.py + dataset_utils.get_example without augmentation, with
+bbox) except its size: a square of side max(w, h) * 1.25 centered on the top-1 box (training: 1.2 around the GT box,
+robot_dataset.BBOX_RESCALE), not clipped to the image, cv2.warpAffine INTER_LINEAR with black borders, RGB / 255; the model then normalizes with the
 ImageNet mean / std and cuts 32 px off left and right.
 
 Camera: the head predicts T for a fixed R = diag(-1, -1, 1) and a focal 24 on a 1024 px screen that covers the crop
@@ -31,10 +32,7 @@ PATCH = 256
 # COCO-17 + SMPL-X neck (index 17) -> DHRP opose16 (Nose, Neck, RSh, REl, RWr, LSh, LEl, LWr, RHip, RKnee, RAnkle,
 # LHip, LKnee, LAnkle, REye, LEye)
 COCO18_TO_DHRP16 = [0, 17, 6, 8, 10, 5, 7, 9, 12, 14, 16, 11, 13, 15, 2, 1]
-SMPLX_FILES = ['SMPLX_NEUTRAL.npz', 'J_regressor_coco_smplx.npy', 'SMPLX_to_J14.pkl', 'SMPL-X__FLAME_vertex_ids.npy',
-               'MANO_SMPLX_vertex_ids.pkl', 'flame_l_eyelid.npy', 'flame_r_eyelid.npy',
-               'mediapipe_landmark_embedding.npz', 'lbs_map_smplx_512.npy', 'smplx_uv.obj', 'smplx_faces.npy',
-               os.path.join('uv_masks', 'uv_mask512_with_faceid_smplx.npy')]
+SMPLX_FILES = ['SMPLX_NEUTRAL.npz', 'J_regressor_coco_smplx.npy', 'SMPLX_to_J14.pkl']
 
 
 def check_smplx_dir(d):

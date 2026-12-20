@@ -9,9 +9,9 @@ from pytorch3d.transforms import matrix_to_rotation_6d, matrix_to_axis_angle, ax
 class SMPLXBody(nn.Module):
     def __init__(self, smplx_assets_dir,
                        n_shape=300, n_exp=50, with_texture=False,
-                       check_pose=True, use_pca=True, num_pca_comps=6, flat_hand_mean=False, uv_size= 512, with_laplacian=False):
+                       check_pose=True, use_pca=True, num_pca_comps=6, flat_hand_mean=False, uv_size= 512):
         super().__init__()
-        self.smplx = SMPLX(smplx_assets_dir, n_shape=n_shape, n_exp=n_exp, check_pose=check_pose, with_texture = with_texture, uv_size= uv_size, with_laplacian=with_laplacian)
+        self.smplx = SMPLX(smplx_assets_dir, n_shape=n_shape, n_exp=n_exp, check_pose=check_pose, with_texture = with_texture, uv_size= uv_size)
         # Hand pose and expression are fixed: hands use the SMPL-X mean pose, expression is zero.
         smplx_npz = np.load(os.path.join(smplx_assets_dir, 'SMPLX_NEUTRAL.npz'), allow_pickle=True)
         self.register_buffer('left_hand_mean', torch.tensor(smplx_npz['hands_meanl'], dtype=torch.float32).reshape(15, 3))

@@ -1,0 +1,13 @@
+{
+  "data_root": "data/DHRP3D",
+  "out_dir": "outputs/eval",
+
+  "yolo_weights": "pretrained_models/detector.pt",
+  "ckpt": "pretrained_models/dhrp3d.pt",
+  "smplx_dir": "assets/SMPLX",
+  "device": null,
+
+  "imgsz": 640,
+  "conf_thr": 0.0,
+  "batch": 8
+}

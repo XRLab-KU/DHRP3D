@@ -22,12 +22,12 @@ def load_config(default):
     ap.add_argument('-config', default=default)
     ap.add_argument('-input', default=None, help='overrides "input" of the config')
     ap.add_argument('-out_dir', default=None, help='overrides "out_dir" of the config')
-    ap.add_argument('-pear_ckpt', default=None, help='overrides "pear_ckpt" of the config')
+    ap.add_argument('-ckpt', default=None, help='overrides "ckpt" of the config')
     args = ap.parse_args()
     with open(args.config, encoding='utf-8') as f:
         text = f.read()
     cfg = {k: v for k, v in json.loads(text).items() if not k.startswith('_')}
-    for k in ('input', 'out_dir', 'pear_ckpt'):
+    for k in ('input', 'out_dir', 'ckpt'):
         if getattr(args, k) is not None:
             cfg[k] = getattr(args, k)
     if not os.path.exists(cfg['input']):
@@ -70,8 +70,10 @@ def load_yolo(weights):
 
 
 def yolo_args(cfg):
-    """Top-1 only: max_det 1 keeps the highest scoring box after NMS; boxes below conf_thr count as not detected."""
-    a = dict(imgsz=cfg['imgsz'], conf=cfg['conf_thr'], max_det=1, verbose=False)
+    """Top-1 only: max_det 1 keeps the highest scoring box after NMS; boxes below conf_thr count as not detected.
+    rect False: every image letterboxed to the imgsz square, as trained (Ultralytics otherwise pads a batch of
+    same-size images only to a stride multiple, so the result would depend on the other images of the batch)."""
+    a = dict(imgsz=cfg['imgsz'], conf=cfg['conf_thr'], max_det=1, rect=False, verbose=False)
     if cfg.get('device') is not None:
         a['device'] = cfg['device']
     return a
@@ -121,8 +123,8 @@ def rnd(x, n):
 
 
 def write_json(path, annots, **info):
-    """DeepRobot header + PEAR body-model info + info (weights, source video, ...) + annotations,
-    indented like the DeepRobot dataset jsons (indent 3)."""
+    """DHRP3D header + PEAR body-model info + info (weights, source video, ...) + annotations,
+    indented like the DHRP3D dataset jsons (indent 3)."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     body = {'type': 'smplx', 'betas': 200, 'hand_pose': 'SMPL-X hands mean (flat_hand_mean=False)',
             'expression': 'zero', 'joints': 'COCO-17 regressor + SMPL-X neck (LBS joint 12) -> joint_names order'}
