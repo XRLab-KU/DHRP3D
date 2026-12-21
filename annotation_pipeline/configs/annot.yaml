@@ -1,0 +1,53 @@
+# Settings of the annotation pipeline. Equation and section numbers refer to the DHRP3D paper.
+# Paths are relative to the annotation_pipeline folder.
+
+paths:
+  detector: ../pretrained_models/detector.pt
+  prompthmr: ../pretrained_models/phmr/checkpoint.ckpt
+  motionbert: ../pretrained_models/FT_MB_release_MB_ft_pw3d/best_epoch.bin
+  smplx: ../assets/SMPLX/SMPLX_NEUTRAL.npz
+  joint_regressor: ../assets/SMPLX/J_regressor_coco_smplx.npy
+
+detector:             # Section 3.2
+  imgsz: 640
+  conf_min: 0.1       # boxes below are not returned; keeps the top-2 box of multi-robot frames
+  kpt_conf: 0.5       # a keypoint is valid from this confidence on, inside the image
+
+camera:
+  focal_ratio: 12     # f = 12 max(W, H)
+
+per_frame_filter:     # Eq. 13, 14
+  box_conf: 0.5       # p_box of the top-1 detection
+  min_core: 4         # valid keypoints among nose, neck, shoulders, hips
+  min_body: 5         # valid keypoints among the 14 without the eyes
+  multi_ratio: 0.1    # images only: top-2 / top-1 score
+  max_error: 0.1607   # tau_E: eligible initial candidates and the fitted result
+  max_shape: 8        # max |beta| of the fitted shape, and of the PromptHMR shape before the fit
+
+fitting:              # Eq. 7-12
+  rho: 100            # px, Geman-McClure scale
+  # Nose, Neck, RShoulder, RElbow, RWrist, LShoulder, LElbow, LWrist, RHip, RKnee, RAnkle, LHip, LKnee, LAnkle, REye, LEye
+  joint_weights: [0.5, 2, 10, 5, 5, 10, 5, 5, 2, 5, 5, 2, 5, 5, 0.5, 0.5]
+  w_init: 0.25        # Eq. 12
+  w_init_first: 0.1   # first processed frame of a video
+  w_rest_spine: 1.0
+  w_rest_head: 0.25
+  w_rest_head_flexion: 0.0025   # lower-right 2 x 2 block of W: rotation about the local x-axis
+  w_invis: 0.0025
+  w_zero: 0.01
+  w_ref_base: 0.01    # w_ref = base + gain (n - 1) / (n - 1 + K)
+  w_ref_gain: 0.05
+  w_ref_k: 900
+  lr: 1.0             # L-BFGS
+  ftol: 1.0e-4
+  max_iters_body: 20
+  max_iters_head: 10
+
+interval_filter:      # videos only, Eq. 15, 16
+  multi_ratio: 0.1
+  window_sec: 1.0
+  multi_frac: 0.2
+  pad_sec: 0.5
+  min_keep_sec: 1.0
+
+sample_fps: 0         # videos only: frame rate of the final annotations, 0 = every frame left by the filters

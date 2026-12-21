@@ -210,6 +210,18 @@ Outputs go to `outputs/eval/`:
 
 `-data_root`, `-ckpt` and `-out_dir` override the config, and `-skip_infer` evaluates the existing predictions again.
 
+## Automatic Annotation
+
+`annotation_pipeline/` holds the automatic 3D annotation pipeline of the paper: from a video or images of a robot, it
+detects the 2D keypoints, initializes the pose with PromptHMR and MotionBERT, fits SMPL-X to every frame and filters out
+unreliable frames. Its [README](annotation_pipeline/README.md) explains the additional weights, how to run it, the filters
+and the output format. It includes code derived from PromptHMR, which is for non-commercial scientific research only.
+
+```Bash
+cd annotation_pipeline
+python run_annot.py --input ../example/example_video.mp4 --output outputs/example --vis
+```
+
 ## AI-Assisted Correction
 
 `annotation_refinement/` holds the instruction, prompts and code of the AI-assisted keypoint correction: a person lists
@@ -217,6 +229,17 @@ the wrong joints of a predicted 2D annotation, an AI coding agent (we used Claud
 joints only, the code checks the result, and the person accepts or holds each before/after image. Its
 [README](annotation_refinement/README.md) has a run without an agent, the whole procedure on four sample frames, and how
 to use it on your own images (needs only `numpy` and `opencv-python`).
+
+## Acknowledgements
+
+Parts of our code are adapted from the following works. We thank the authors for releasing their code and models.
+
+- [PEAR](https://github.com/Pixel-Talk/PEAR), [4D-Humans](https://github.com/shubham-goel/4D-Humans) and
+  [ViTPose](https://github.com/ViTAE-Transformer/ViTPose): 3D pose estimation model and training
+- [SMPL-X](https://github.com/vchoutas/smplx): body model
+- [Ultralytics](https://github.com/ultralytics/ultralytics): YOLO26 detector
+- [PromptHMR](https://github.com/yufu-wang/PromptHMR) and [MotionBERT](https://github.com/Walter0807/MotionBERT):
+  initialization in the [annotation pipeline](annotation_pipeline/README.md#acknowledgements)
 
 ## Citation
 

@@ -1,0 +1,12 @@
+# on top of the dhrp3d environment, see README.md
+ultralytics==8.4.194
+smplx==0.1.28
+numpy==1.26.4
+opencv-python==4.11.0.86
+scipy
+pillow
+pyyaml
+tqdm
+# overlay (--vis)
+pyrender==0.1.45
+trimesh
