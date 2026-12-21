@@ -23,6 +23,9 @@ pip install "git+https://github.com/facebookresearch/pytorch3d.git" --no-build-i
 
 **Note**: On Windows, install PyTorch3D from cmd, not PowerShell.
 
+**Note**: On Linux, the mesh overlay needs the GLU library (`sudo apt install libglu1-mesa`). Without a display, also set
+`export PYOPENGL_PLATFORM=egl` before running.
+
 2. Download the SMPL-X assets and the pretrained weights.
 
    Complete the [Google Form][form] to receive the download links, then:

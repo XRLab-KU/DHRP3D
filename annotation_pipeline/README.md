@@ -26,6 +26,14 @@ conda activate dhrp3d
 pip install -r requirements.txt
 ```
 
+On Linux, the overlay (`--vis`) also needs the GLU library; no display is needed:
+
+```Bash
+sudo apt install libglu1-mesa
+```
+
+Tested on Windows 11 and on Ubuntu 24.04 (WSL2).
+
 ## Weights and body model
 
 | file | source |
