@@ -2,7 +2,7 @@
 
 You propose coordinates for joints that a person listed as wrong. Your images are in the message that sent you here.
 
-Work with cwd = this folder (`annotation_refinement`). Use `python` (it needs numpy and opencv-python).
+Work with cwd = this folder (`ai_refinement`). Use `python` (it needs numpy and opencv-python).
 
 ## First
 

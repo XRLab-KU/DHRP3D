@@ -227,11 +227,13 @@ python run_annot.py --input ../example/example_video.mp4 --output outputs/exampl
 
 ## AI-Assisted Correction
 
-`annotation_refinement/` holds the instruction, prompts and code of the AI-assisted keypoint correction: a person lists
+`ai_refinement/` holds the instruction, prompts and code of the AI-assisted keypoint correction: a person lists
 the wrong joints of a predicted 2D annotation, an AI coding agent (we used Claude Code) proposes coordinates for those
 joints only, the code checks the result, and the person accepts or holds each before/after image. Its
-[README](annotation_refinement/README.md) has a run without an agent, the whole procedure on four sample frames, and how
+[README](ai_refinement/README.md) has a run without an agent, the whole procedure on four sample frames, and how
 to use it on your own images (needs only `numpy` and `opencv-python`).
+
+The accepted corrections were added to the DHRP3D training set, on which our final 2D keypoint detector was trained.
 
 ## Acknowledgements
 
