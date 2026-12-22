@@ -1,4 +1,4 @@
-"""Web demo (Gradio): upload an image or a video -> top-1 robot (YOLO) -> PEAR SMPL-X mesh overlay + json.
+"""Web demo (Gradio): upload an image or a video -> top-1 robot (YOLO) -> SMPL-X mesh overlay + json.
 
     python demo.py [-config configs/demo.json] [--output_root outputs/demo] [--port 7860] [--share]
 
@@ -33,7 +33,7 @@ EXAMPLE_DIR = 'example'
 
 
 class Demo:
-    """Loads YOLO, PEAR and the renderer once, then runs any number of images / videos."""
+    """Loads YOLO, the 3D pose estimator and the renderer once, then runs any number of images / videos."""
 
     def __init__(self, cfg):
         self.cfg = cfg

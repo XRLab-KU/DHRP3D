@@ -1,5 +1,5 @@
-"""PEAR training loop on the robot dataset (Humanoid models/pipeline/pipeline.py, pear branch): ViT backbone + SMPL-X
-transformer head of dhrp3d.pear, Lightning Fabric (DDP with several GPUs), AdamW.
+"""Training loop on the robot dataset: ViT backbone + SMPL-X
+transformer head of dhrp3d.estimator, Lightning Fabric (DDP with several GPUs), AdamW.
 
 Losses, summed over the batch (as in Humanoid):
     param_smplx  BodyParameterLoss: body pose rotation matrices + betas, MSE, x 0.001
@@ -8,7 +8,7 @@ Losses, summed over the batch (as in Humanoid):
 The ears (COCO 3, 4) are not annotated and are left out of both keypoint losses.
 
 dump_dir: writers/train, writers/val (tensorboard), stage1_checkpoints/smplx_epNNN.pt and latest.pt
-(backbone, head, meta_cfg, epoch, global_step [, optimizer, scheduler]); dhrp3d.pear.model.PEAR loads smplx_epNNN.pt.
+(backbone, head, meta_cfg, epoch, global_step [, optimizer, scheduler]); dhrp3d.estimator.model.PoseEstimator loads smplx_epNNN.pt.
 """
 import os
 
@@ -22,15 +22,15 @@ from omegaconf import OmegaConf
 from torch.utils.tensorboard import SummaryWriter
 from tqdm import tqdm
 
-from dhrp3d.pear.head import SMPLXTransformerDecoderHead
-from dhrp3d.pear.smplx_body import SMPLXBody
-from dhrp3d.pear.vit import ViT
+from dhrp3d.estimator.head import SMPLXTransformerDecoderHead
+from dhrp3d.estimator.smplx_body import SMPLXBody
+from dhrp3d.estimator.vit import ViT
 from dhrp3d.render import MeshRenderer
 from dhrp3d.utils.train.loss import BodyParameterLoss, Keypoint2DLoss, Keypoint3DLoss
 
 LOSS_KEYS = ('total', 'param_smplx', 'coco_2d', 'coco_3d')
 VIS_SIZE = 1024   # the crop is drawn at the head camera's screen size
-# head camera (focal 24 on the 1024 px screen, R = diag(-1, -1, 1)) as an OpenCV pinhole camera (see dhrp3d.pear.model)
+# head camera (focal 24 on the 1024 px screen, R = diag(-1, -1, 1)) as an OpenCV pinhole camera (see dhrp3d.estimator.model)
 CROP_K = np.array([[12288., 0., 512.], [0., 12288., 512.], [0., 0., 1.]])
 CV_FROM_HEAD = torch.tensor([-1., -1., 1.])
 

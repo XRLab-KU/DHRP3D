@@ -1,4 +1,4 @@
-"""Train PEAR (ViT backbone + SMPL-X head of dhrp3d.pear) on the robot dataset (Humanoid train.py, pear branch).
+"""Train the 3D pose estimator (ViT backbone + SMPL-X head of dhrp3d.estimator) on the robot dataset.
 
     python train.py -config configs/train.yaml [-devices 0] [-smplx_model <ckpt>] [KEY=VALUE ...]
 
@@ -16,7 +16,7 @@ import torch
 import yaml
 from omegaconf import OmegaConf
 
-from dhrp3d.pear.model import check_smplx_dir
+from dhrp3d.estimator.model import check_smplx_dir
 from dhrp3d.utils.train.build_dataset import build_dataset
 from dhrp3d.utils.train.pipeline import OurPipeline
 

@@ -58,5 +58,5 @@ DATASET:
         extreme_crop_rate: 0.1     # PEAR extreme crop probability (0: off)
     sources:
         - type: 'robot'
-          data_root: 'data/DHRP3D'
+          data_root: 'data/DHRP3D_dataset'
           ratio: 1.0

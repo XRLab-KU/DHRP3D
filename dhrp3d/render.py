@@ -1,4 +1,4 @@
-"""Mesh overlay with pyrender at the full image resolution, camera K of the PEAR prediction (as Humanoid
+"""Mesh overlay with pyrender at the full image resolution, camera K of the prediction (as Humanoid
 inference_json.py: brown solid material, directional light from the camera, alpha blend on the image)."""
 import os
 

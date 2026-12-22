@@ -10,7 +10,7 @@
     "imgsz          : YOLO input, each frame letterboxed to this square, as trained: 640",
     "conf_thr       : the top-1 box needs score >= conf_thr, else the frame has no robot (ann_valid false, no mesh)",
     "kpt_thr        : key v = 1 if YOLO keypoint conf >= kpt_thr and inside the frame; also the YOLO joint drawing threshold",
-    "batch          : video frames per YOLO forward pass (PEAR runs per frame)",
+    "batch          : video frames per YOLO forward pass",
     "overlay:",
     "vis            : must be true for the demo",
     "mesh_alpha     : mesh opacity on the frame",
@@ -18,7 +18,7 @@
     "draw_score     : its score above the box (with draw_box)",
     "draw_name      : the file / frame name (and \"no robot\") at the top left",
     "draw_yolo_kpts : the YOLO 16 joints",
-    "draw_pear_kpts : the PEAR 16 joints projected with the predicted camera (yellow)"
+    "draw_estimator_kpts : the 16 joints projected with the predicted camera (yellow)"
   ],
 
   "yolo_weights": "pretrained_models/detector.pt",
@@ -27,7 +27,7 @@
   "device": null,
 
   "imgsz": 640,
-  "conf_thr": 0.5,
+  "conf_thr": 0.1,
   "kpt_thr": 0.5,
   "batch": 8,
 
@@ -37,5 +37,5 @@
   "draw_score": false,
   "draw_name": false,
   "draw_yolo_kpts": false,
-  "draw_pear_kpts": false
+  "draw_estimator_kpts": false
 }

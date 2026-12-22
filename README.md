@@ -26,15 +26,22 @@ pip install "git+https://github.com/facebookresearch/pytorch3d.git" --no-build-i
 **Note**: On Linux, the mesh overlay needs the GLU library (`sudo apt install libglu1-mesa`). Without a display, also set
 `export PYOPENGL_PLATFORM=egl` before running.
 
-2. Download the SMPL-X assets and the pretrained weights.
+2. Download the dataset annotations, the pretrained models and the SMPL-X assets.
 
    Complete the [Google Form][form] to receive the download links, then:
 
-   - **Assets**: Download and unzip the assets into the `assets` folder.
-   - **Weights**: Download and unzip the pretrained weights, and place
+   - **Dataset**: Download `DHRP3D_dataset.zip` and unzip it into `data/DHRP3D_dataset/`.
+     - Annotations: `train.json`, `valid.json`, `test.json`, `frames.csv`
+     - Frames of `eve-1x_test2` and `eve-1x_train4` (their source videos are unavailable on YouTube)
+   - **Pretrained models**: Download `pretrained_model.zip`, unzip it and place
      the two `.pt` files in the `pretrained_models` folder.
+   - **Assets**: Download `bodymodel_asset.zip` and unzip it into the `assets` folder.
+   - **Reference subsets**: Download `DHRP3D_dataset_eval_ref.zip` and unzip it into `data/DHRP3D_dataset_eval_ref/`.
+     - `3D/`: 3D reference subsets (DARwIn-OP, HRP-RV3)
+     - `2D/`: 2D reference subset (HRP-2, 239 images)
 
-Make sure the files match the structure below (a missing SMPL-X file stops the run with its name).
+Make sure the files match the structure below (a missing SMPL-X file stops the run with its name). The images under
+`data/DHRP3D_dataset/` come from the steps in [Dataset](#dataset).
 
 ```
 assets/
@@ -42,13 +49,43 @@ assets/
     ├── SMPLX_NEUTRAL.npz
     ├── J_regressor_coco_smplx.npy
     ├── SMPLX_to_J14.pkl
-    ├── smpl_mean_params.npz                training only
-    ├── common_body_verts.npz               evaluation only
-    └── common_head_verts.npz               evaluation only
+    ├── smpl_mean_params.npz
+    ├── common_body_verts.npz
+    └── common_head_verts.npz
 pretrained_models/
-├── detector.pt                         YOLO26-L pose, 16 joints
-└── dhrp3d.pt                           Model checkpoint (backbone, head, meta_cfg)
+├── detector.pt                         YOLO26-L pose
+└── dhrp3d.pt                           Model checkpoint
+data/
+├── DHRP3D_dataset/
+│   ├── train.json, valid.json, test.json, frames.csv
+│   ├── test/<video>/<N>.jpg
+│   └── train/
+│       ├── robot/<video>/<N>.jpg
+│       └── real/, fake/, synthetic/
+└── DHRP3D_dataset_eval_ref/
+    ├── 2D/hrp2/                        hrp2.json, images/
+    └── 3D/
+        ├── DARwIn-OP/                  README.txt, seq1/, seq2/
+        └── HRP-RV3/                    README.txt, seq1/, seq2/
 ```
+
+### Dataset
+
+Needed only for training and evaluation. After unzipping `DHRP3D_dataset.zip` (step 2 above):
+
+1. Download the YouTube source videos and extract the annotated frames listed in `frames.csv` (from the
+   repository root):
+
+```Bash
+python tools/prepare_dataset.py
+```
+
+   The frames go to `data/DHRP3D_dataset/` and the source videos to `data/sources/`. Failed downloads are listed in
+   `data/failed.txt` with how to get them; re-running resumes.
+
+2. The `real`, `fake` and `synthetic` images are from our previous work
+   ([DHRP 2024][prev-paper]). Complete its [Google Form][images-form] (a different form from step 2 above) to
+   download them, and put them into `data/DHRP3D_dataset/train/`.
 
 ## Demo
 
@@ -89,7 +126,7 @@ Main config options (all options are explained in the `_README` of each config):
 
 | option                        | default |                                                                      |
 | ----------------------------- | ------- | -------------------------------------------------------------------- |
-| `conf_thr`                    | 0.5     | the top-1 box needs score >= `conf_thr`, else the image has no robot |
+| `conf_thr`                    | 0.1     | the top-1 box needs score >= `conf_thr`, else the image has no robot |
 | `kpt_thr`                     | 0.5     | YOLO keypoint visibility threshold                                   |
 | `imgsz`                       | 640     | YOLO input size (as trained)                                         |
 | `device`                      | null    | null = GPU 0, else e.g. `"cuda:1"`                                   |
@@ -103,7 +140,7 @@ annotation has `ann_valid: false` only and the overlay shows the image with "no 
 
 ```
 joint_names, joint_parents, joint_sigma, joint_k, num_classes, num_joints   DHRP3D header (opose16)
-yolo_weights, pear {ckpt, epoch, backbone_depth, embed_dim, head_depth}
+yolo_weights, estimator {ckpt, epoch, backbone_depth, embed_dim, head_depth}
 video, fps, width, height, num_frames                                       videos only
 body_model     SMPL-X, betas 200, hands mean pose, expression zero
 num_images
@@ -116,8 +153,8 @@ annotations: [
   bbox         top-1 box [x, y, w, h]
   key          [[x, y, v]] x 16 in pixels; v = 1 if keypoint conf >= kpt_thr and inside the image
   key_conf     keypoint confidence of each joint
-  -- PEAR (only if ann_valid)
-  crop_bbox    PEAR input square [x, y, s, s] in the image (may exceed the image)
+  -- 3D pose estimator (only if ann_valid)
+  crop_bbox    input square [x, y, s, s] in the image (may exceed the image)
   camera       R [3x3] (= I), T [3], K [3x3], img_size [W, H]: OpenCV camera, uv = K (R X + T) / z in pixels
   smplx        global_orient [3], body_pose [63] (axis-angle, 21 joints), betas [200]
   joints_3d    [16, 3] in the camera frame (joint_names order)
@@ -129,43 +166,6 @@ The mesh of an annotation is the SMPL-X body with `global_orient`, `body_pose`, 
 expression, moved to the camera frame by `R X + T`. The 16 joints are the COCO-17 regressor joints (ears dropped) plus
 the SMPL-X neck.
 
-## Dataset
-
-1. Complete the [Google Form][form] (the same form as in Installation) to receive the download links, then:
-
-   - **Annotations**: Download `annot.zip` (`train.json`, `valid.json`, `test.json`, `frames.csv`) and unzip it
-     into `data/DHRP3D/`.
-   - **eve-1x_test2, eve-1x_train4**: Their source videos are unavailable on YouTube, so their frames are provided
-     here. Download `data.zip` and unzip it into `data/`; the frames go to `data/DHRP3D/test/` and
-     `data/DHRP3D/train/robot/`.
-
-2. Download the YouTube source videos and extract the annotated frames listed in `frames.csv` (from the
-   repository root):
-
-```Bash
-python tools/prepare_dataset.py
-```
-
-   The frames go to `data/DHRP3D/` and the source videos to `data/sources/`. Failed downloads are listed in
-   `data/failed.txt` with how to get them; re-running resumes.
-
-3. Complete the [Google Form][images-form] to download the `real`, `fake` and `synthetic` images, and put them into
-   `data/DHRP3D/train/`.
-
-`data/DHRP3D/` then looks like this:
-
-```
-data/DHRP3D/
-├── train.json, valid.json, test.json, frames.csv
-├── test/<video>/<N>.jpg
-└── train/
-    ├── robot/<video>/<N>.jpg
-    └── real/, fake/, synthetic/
-```
-
-**Note**: The frames from YouTube are not pixel-identical to the original images (YouTube re-encodes the videos), so
-evaluation results can differ slightly from the paper.
-
 ## Training
 
 `train.py` trains the 3D pose model used for inference. The training code is in `dhrp3d/utils/train/`.
@@ -175,7 +175,7 @@ evaluation results can differ slightly from the paper.
    ([OneDrive](https://1drv.ms/u/s!AimBgYV7JjTlgShLMI-kkmvNfF_h?e=dEhGHe)), rename it to `vitpose-h.pth` and place it
    in `pretrained_models/`.
 
-2. Set `data_root` in `configs/train.yaml` (`DATASET.sources`) to the dataset folder (`data/DHRP3D`, see
+2. Set `data_root` in `configs/train.yaml` (`DATASET.sources`) to the dataset folder (`data/DHRP3D_dataset`, see
    [Dataset](#dataset)). It holds `train.json`, `valid.json` and the images.
    Each annotation needs `img` (relative to `data_root`), `bbox`, `smplx.pose`, `smplx.shape` and `smplx.smplx_kpts`.
 
@@ -195,23 +195,41 @@ To run inference with a trained checkpoint, pass `-ckpt <checkpoint>`.
 
 ## Evaluation
 
-`eval.py` evaluates the model on the DHRP3D test set and reports MPJPE, PA-MPJPE, PVE and PA-PVE (mm) for All,
-Body and Head. The evaluation code is in `dhrp3d/utils/eval/`.
+Both evaluations run the detector and the 3D pose estimator on every image or frame. The evaluation code is in
+`dhrp3d/utils/eval/`. Run from the repository root.
 
-1. Set `data_root` in `configs/eval.json` (default `data/DHRP3D`, see [Dataset](#dataset)). It holds `test.json`
-   (GT) and the images it names.
+### DHRP3D test set (`eval.py`)
 
-2. Evaluate (from the repository root):
+MPJPE, PA-MPJPE, PVE and PA-PVE (mm) (Table 6 of the paper).
+`data_root` in `configs/eval.json` (default `data/DHRP3D_dataset`, see [Dataset](#dataset)) holds `test.json` and its images.
 
 ```Bash
 python eval.py -config configs/eval.json
 ```
 
-Outputs go to `outputs/eval/`:
-- `test_pred.json`: predictions (see [Output json](#output-json))
-- `eval.txt`: metrics
+- Outputs in `outputs/eval/`: `test_pred.json` (predictions, see [Output json](#output-json)), `eval.txt` (metrics)
+- `-data_root`, `-ckpt`, `-out_dir` override the config; `-skip_infer` evaluates the existing predictions again
 
-`-data_root`, `-ckpt` and `-out_dir` override the config, and `-skip_infer` evaluates the existing predictions again.
+### 3D reference subsets (`eval_3dref.py`)
+
+Videos with reference 3D joints reconstructed from multiple views (Table 7 of the paper). Needs
+`data/DHRP3D_dataset_eval_ref/3D/` (see [Installation](#installation)).
+- DARwIn-OP: seen in training, 5 cameras, 360 mm tall
+- HRP-RV3: unseen, 10 cameras, 1150 mm tall
+
+Metrics:
+- S-MPJPE (mm): MPJPE after a per-sequence scale and hip alignment (no rotation)
+- PA-MPJPE (mm): MPJPE after a per-frame Procrustes alignment
+- OR (%): percentage of frames with a detected robot
+- Height-Normalized Avg.: errors divided by the robot height, averaged over both robots (x10^3)
+
+```Bash
+python eval_3dref.py
+```
+
+- Outputs in `outputs/eval_3dref/`: `<robot>/<seq>/video_<cam>.json` (predictions), `eval_3dref.txt` (metrics)
+- `-robots` selects the robots (default both), `-data_root` the dataset (default `data/DHRP3D_dataset_eval_ref/3D`);
+  `-skip_infer` evaluates the existing predictions again
 
 ## Automatic Annotation
 
@@ -270,3 +288,4 @@ Parts of our code are adapted from the following works. We thank the authors for
 
 [form]: https://docs.google.com/forms/d/e/1FAIpQLSdnBUH0awYqyU-oUI6gsg_-WNlWULdZb-eksVcQfuxrVs0XiQ/viewform?usp=dialog
 [images-form]: https://forms.gle/otcm6saJJcYmaoUV9
+[prev-paper]: https://xrlabku.webflow.io/papers/diverse-humanoid-robot-pose-estimation-using-only-sparse-datasets

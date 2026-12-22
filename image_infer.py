@@ -1,4 +1,4 @@
-"""Images -> top-1 robot (YOLO) -> PEAR SMPL-X parameters + camera -> json + mesh overlay.
+"""Images -> top-1 robot (YOLO) -> SMPL-X parameters + camera -> json + mesh overlay.
 Settings come from a JSON config (single-dash -config; options are explained in its _README).
 
     python image_infer.py -config configs/image_infer.json [-input <image or folder>] [-out_dir <folder>]
@@ -8,7 +8,7 @@ folder) that holds images:
 
     <out_dir>/<rel>/<folder name>.json      one annotation per image (see README), img = image path relative to <rel>
     <out_dir>/<rel>/vis/<image stem>.jpg    the image with the mesh overlay (vis)
-    <out_dir>/summary.txt                   counts and timing
+    <out_dir>/summary.txt                   counts
 """
 import json
 import os
@@ -60,15 +60,14 @@ def main():
         rows.append((rel, len(paths), n_ok))
         print(f'  done in {time.time() - t0:.1f}s: {n_ok}/{len(paths)} with a robot -> {os.path.join(dst, name)}.json')
 
-    t = m.timing()
     m.close()
     with open(os.path.join(out, 'summary.txt'), 'w') as f:
-        f.write(f'{json.dumps(m.info(), indent=1)}\nmean ms per image (warm-up excluded): {t}\n\n')
+        f.write(f'{json.dumps(m.info(), indent=1)}\n\n')
         f.write(f'{"folder":40s} {"images":>8s} {"robot":>8s}\n')
         for r in rows:
             f.write(f'{r[0]:40s} {r[1]:8d} {r[2]:8d}\n')
         f.write(f'\nconfig:\n{cfg_text}')
-    print(f'{out}: {sum(r[1] for r in rows)} image(s) in {len(folders)} folder(s), ms per image {t}')
+    print(f'{out}: {sum(r[1] for r in rows)} image(s) in {len(folders)} folder(s)')
 
 
 if __name__ == '__main__':

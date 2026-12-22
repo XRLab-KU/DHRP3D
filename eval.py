@@ -6,7 +6,7 @@ model / detection options of configs/image_infer.json.
 
 Output:
     <out_dir>/test_pred.json         predictions (image_infer.py annotations)
-    <out_dir>/eval.txt               metrics (all / body / head)
+    <out_dir>/eval.txt               metrics
 """
 import argparse
 import json

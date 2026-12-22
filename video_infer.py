@@ -1,4 +1,4 @@
-"""Videos -> top-1 robot (YOLO) per frame -> PEAR SMPL-X parameters + camera -> json + mesh overlay video.
+"""Videos -> top-1 robot (YOLO) per frame -> SMPL-X parameters + camera -> json + mesh overlay video.
 Settings come from a JSON config (single-dash -config; options are explained in its _README).
 
     python video_infer.py -config configs/video_infer.json [-input <video or folder>] [-out_dir <folder>]
@@ -8,7 +8,7 @@ depth). Output (flat, so two videos of the same name stop the run):
 
     <out_dir>/<video>.json    one annotation per frame (see README), img = <video>/<frame + 1>, frame = index from 0
     <out_dir>/<video>.mp4     the frames with the mesh overlay (vis)
-    <out_dir>/summary.txt     counts and timing
+    <out_dir>/summary.txt     counts
 """
 import json
 import os
@@ -80,15 +80,14 @@ def main():
         rows.append((name, n, n_ok))
         print(f'  done in {time.time() - t0:.1f}s: {n_ok}/{n} frames with a robot -> {os.path.join(out, name)}.json')
 
-    t = m.timing()
     m.close()
     with open(os.path.join(out, 'summary.txt'), 'w') as f:
-        f.write(f'{json.dumps(m.info(), indent=1)}\nmean ms per frame (warm-up excluded): {t}\n\n')
+        f.write(f'{json.dumps(m.info(), indent=1)}\n\n')
         f.write(f'{"video":40s} {"frames":>8s} {"robot":>8s}\n')
         for r in rows:
             f.write(f'{r[0]:40s} {r[1]:8d} {r[2]:8d}\n')
         f.write(f'\nconfig:\n{cfg_text}')
-    print(f'{out}: {len(videos)} video(s), ms per frame {t}')
+    print(f'{out}: {len(videos)} video(s)')
 
 
 if __name__ == '__main__':

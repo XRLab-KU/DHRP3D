@@ -192,9 +192,9 @@ def extract(args, rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('-csv', default='data/DHRP3D/frames.csv', help='frames.csv from annot.zip')
+    ap.add_argument('-csv', default='data/DHRP3D_dataset/frames.csv', help='frames.csv from DHRP3D_dataset.zip')
     ap.add_argument('-src', default='data/sources', help='source videos (failed.txt goes next to it)')
-    ap.add_argument('-out', default='data/DHRP3D', help='data_root: images go to <out>/<img>')
+    ap.add_argument('-out', default='data/DHRP3D_dataset', help='data_root: images go to <out>/<img>')
     ap.add_argument('-video', default=None, help='only the frames of this video (folder name in img)')
     ap.add_argument('-cookies', default=None, help='cookies.txt of a signed-in YouTube session')
     ap.add_argument('-retries', type=int, default=3, help='rounds of retrying the failed downloads')
@@ -203,8 +203,8 @@ def main():
     args = ap.parse_args()
 
     if not os.path.isfile(args.csv):
-        raise SystemExit(f'{args.csv} not found: it comes in annot.zip. Complete the Google Form ({FORM}) for the '
-                         f'download link and unzip annot.zip into {args.out}.')
+        raise SystemExit(f'{args.csv} not found: it comes in DHRP3D_dataset.zip. Complete the Google Form ({FORM}) '
+                         f'for the download link and unzip DHRP3D_dataset.zip into {args.out}.')
     rows, used_by, split = [], {}, {}
     with open(args.csv, encoding='utf-8') as f:
         for r in csv.DictReader(f):  # unique ids in CSV order -> the videos that use them; 'test' if any is a test video

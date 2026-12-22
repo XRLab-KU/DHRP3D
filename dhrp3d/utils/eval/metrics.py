@@ -14,8 +14,8 @@ import os.path as osp
 import numpy as np
 import torch
 
-from dhrp3d.pear.smplx.SMPLX import SMPLX
-from dhrp3d.pear.smplx.lbs import lbs
+from dhrp3d.estimator.smplx.SMPLX import SMPLX
+from dhrp3d.estimator.smplx.lbs import lbs
 
 METRICS = ('mpjpe_all', 'mpjpe_body', 'mpjpe_head',
            'pa_mpjpe_all', 'pa_mpjpe_body', 'pa_mpjpe_head',

@@ -10,9 +10,9 @@
     "device         : null = cuda (GPU 0), else e.g. 0 / 'cuda:1'",
     "detection (top-1 only):",
     "imgsz          : YOLO input, each image letterboxed to this square, as trained: 640",
-    "conf_thr       : the top-1 box needs score >= conf_thr, else the image has no robot (ann_valid false, no PEAR)",
+    "conf_thr       : the top-1 box needs score >= conf_thr, else the image has no robot (ann_valid false)",
     "kpt_thr        : key v = 1 if YOLO keypoint conf >= kpt_thr and inside the image; also the YOLO joint drawing threshold",
-    "batch          : images per YOLO forward pass (PEAR runs per image)",
+    "batch          : images per YOLO forward pass",
     "vis:",
     "vis            : true = write the overlay images",
     "mesh_alpha     : mesh opacity on the image",
@@ -20,7 +20,7 @@
     "draw_score     : its score above the box (with draw_box)",
     "draw_name      : the frame name (and \"no robot\") at the top left",
     "draw_yolo_kpts : the YOLO 16 joints",
-    "draw_pear_kpts : the PEAR 16 joints projected with the predicted camera (yellow)"
+    "draw_estimator_kpts : the 16 joints projected with the predicted camera (yellow)"
   ],
 
   "input": "inputs/images",
@@ -32,7 +32,7 @@
   "device": null,
 
   "imgsz": 640,
-  "conf_thr": 0.5,
+  "conf_thr": 0.1,
   "kpt_thr": 0.5,
   "batch": 8,
 
@@ -42,5 +42,5 @@
   "draw_score": true,
   "draw_name": true,
   "draw_yolo_kpts": false,
-  "draw_pear_kpts": false
+  "draw_estimator_kpts": false
 }

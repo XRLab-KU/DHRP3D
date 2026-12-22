@@ -70,10 +70,7 @@ def load_yolo(weights):
 
 
 def yolo_args(cfg):
-    """Top-1 only: max_det 1 keeps the highest scoring box after NMS; boxes below conf_thr count as not detected.
-    rect False: every image letterboxed to the imgsz square, as trained (Ultralytics otherwise pads a batch of
-    same-size images only to a stride multiple, so the result would depend on the other images of the batch)."""
-    a = dict(imgsz=cfg['imgsz'], conf=cfg['conf_thr'], max_det=1, rect=False, verbose=False)
+    a = dict(imgsz=cfg['imgsz'], conf=cfg['conf_thr'], max_det=1, rect=True, verbose=False)
     if cfg.get('device') is not None:
         a['device'] = cfg['device']
     return a
@@ -91,7 +88,7 @@ def top1(r):
 
 def annotation(img, det, pred, W, H, cfg, **extra):
     """One image / frame -> its annotation.
-    det: top-1 YOLO detection or None; pred: PEAR prediction (dhrp3d.pear.model.PEAR.predict) or None."""
+    det: top-1 YOLO detection or None; pred: prediction (dhrp3d.estimator.model.PoseEstimator.predict) or None."""
     a = dict(img=img, **extra, ann_valid=det is not None)
     if det is None:
         return a
@@ -118,12 +115,12 @@ def annotation(img, det, pred, W, H, cfg, **extra):
 
 
 def rnd(x, n):
-    """numpy array -> nested list of floats rounded to n decimals (PEAR outputs are float32: ~7 significant digits)."""
+    """numpy array -> nested list of floats rounded to n decimals (predictions are float32: ~7 significant digits)."""
     return np.round(np.asarray(x, np.float64), n).tolist()
 
 
 def write_json(path, annots, **info):
-    """DHRP3D header + PEAR body-model info + info (weights, source video, ...) + annotations,
+    """DHRP3D header + body-model info + info (weights, source video, ...) + annotations,
     indented like the DHRP3D dataset jsons (indent 3)."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     body = {'type': 'smplx', 'betas': 200, 'hand_pose': 'SMPL-X hands mean (flat_hand_mean=False)',

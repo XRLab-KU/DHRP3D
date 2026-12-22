@@ -1,4 +1,4 @@
-"""DHRP3D test inference: every GT image -> YOLO top-1 box -> PEAR SMPL-X parameters (same as image_infer.py).
+"""DHRP3D test inference: every GT image -> YOLO top-1 box -> SMPL-X parameters (same as image_infer.py).
 
 Reads <data_root>/test.json and the images <data_root>/<img>, writes <out_dir>/test_pred.json (image_infer.py
 annotations with img = the GT img; ann_valid false and no smplx when YOLO finds no robot with score >= conf_thr).
@@ -15,9 +15,10 @@ from dhrp3d.pipeline import DHRP3D
 
 
 def run(cfg):
-    """cfg (configs/eval.json): data_root, out_dir, yolo_weights, ckpt, smplx_dir, device, imgsz, conf_thr, batch
-    -> <out_dir>/test_pred.json. kpt_thr (key v in the pred json only, no effect on the metrics) defaults to 0.5."""
-    cfg = {'kpt_thr': 0.5, **cfg, 'vis': False}
+    """cfg (configs/eval.json): data_root, out_dir, yolo_weights, ckpt, smplx_dir, device, imgsz, batch
+    -> <out_dir>/test_pred.json. kpt_thr (key v in the pred json only, no effect on the metrics) defaults to 0.5.
+    conf_thr is fixed at 0.0 (every test image gets its top-1 box, as Table 6)."""
+    cfg = {'kpt_thr': 0.5, **cfg, 'conf_thr': 0.0, 'vis': False}
     gt_path = osp.join(cfg['data_root'], 'test.json')
     if not osp.isfile(gt_path):
         raise SystemExit(f'no GT: {gt_path}')
@@ -39,6 +40,5 @@ def run(cfg):
             annots.append(m.process(im, det, p)[0])
     path = osp.join(cfg['out_dir'], 'test_pred.json')
     write_json(path, annots, **m.info())
-    t = m.timing()
     m.close()
-    print(f'{path}: {sum(a["ann_valid"] for a in annots)}/{len(imgs)} images with a robot, ms per image {t}')
+    print(f'{path}: {sum(a["ann_valid"] for a in annots)}/{len(imgs)} images with a robot')

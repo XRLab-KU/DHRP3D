@@ -1,5 +1,5 @@
 {
-  "data_root": "data/DHRP3D",
+  "data_root": "data/DHRP3D_dataset",
   "out_dir": "outputs/eval",
 
   "yolo_weights": "pretrained_models/detector.pt",
@@ -8,6 +8,5 @@
   "device": null,
 
   "imgsz": 640,
-  "conf_thr": 0.0,
   "batch": 8
 }

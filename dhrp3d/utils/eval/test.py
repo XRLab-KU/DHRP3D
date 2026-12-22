@@ -22,15 +22,12 @@ def load_pairs(gt_path, pred_path):
 
 
 def report(res, n_gt, gt_path, pred_path):
-    n = len(res['mpjpe_all'])
     lines = ['DHRP3D test  [mm]',
              f'GT:          {osp.abspath(gt_path)}',
              f'predictions: {osp.abspath(pred_path)}',
-             f'N = {n} of {n_gt} GT samples (no prediction: {n_gt - n})',
-             '',
-             f'{"":10s} {"All":>7s} {"Body":>7s} {"Head":>7s}']
+             '']
     for name, k in GROUPS:
-        lines.append(f'{name:10s} ' + ' '.join(f'{res[f"{k}_{g}"].mean():7.2f}' for g in ('all', 'body', 'head')))
+        lines.append(f'{name:10s} {res[f"{k}_all"].mean():7.2f}')
     return '\n'.join(lines) + '\n'
 
 

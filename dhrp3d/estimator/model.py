@@ -1,4 +1,4 @@
-"""PEAR (Humanoid repo) for one robot per image: box -> crop -> ViT-H + transformer head -> SMPL-X body + camera.
+"""3D pose estimator for one robot per image: box -> crop -> ViT-H + transformer head -> SMPL-X body + camera.
 
 The model is built from the meta_cfg saved in the training checkpoint and loaded strictly (any missing, unexpected or
 mis-shaped key stops), so the architecture always matches the weights (HEAD depth 6 for the DHRP checkpoints).
@@ -59,7 +59,7 @@ def crop_patch(img_rgb, sq):
                           borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(np.float32)
 
 
-class PEAR(torch.nn.Module):
+class PoseEstimator(torch.nn.Module):
     def __init__(self, ckpt, smplx_dir, device='cuda'):
         super().__init__()
         check_smplx_dir(smplx_dir)
@@ -73,8 +73,7 @@ class PEAR(torch.nn.Module):
                              f'(crop around the YOLO top-1 box) are supported')
         self.info = dict(ckpt=os.path.abspath(ckpt), epoch=state.get('epoch'), backbone_depth=bb['depth'],
                          embed_dim=bb['embed_dim'], head_depth=hd['depth'])
-        print(f'pear: {ckpt} (epoch {state.get("epoch")}, ViT depth {bb["depth"]} dim {bb["embed_dim"]}, '
-              f'head depth {hd["depth"]})')
+        print(f'3D pose estimator: {ckpt}')
 
         self.backbone = ViT(**bb)
         self.head = SMPLXTransformerDecoderHead(OmegaConf.create(hd), 1)
