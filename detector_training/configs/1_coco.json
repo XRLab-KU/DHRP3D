@@ -1,0 +1,34 @@
+{
+  "_README": {
+    "what": "Stage 1 (optional: its result is provided as detector_init.pt). YOLO26-L pose with 16 joints on the COCO train2017 images that show one person, starting from the official COCO pose weights (17 joints)",
+    "run": "python prepare_data.py -config configs/1_coco.json, then python train.py -config configs/1_coco.json",
+    "joints": "both ears are removed and the neck is added as the mean of the shoulders; the keypoint branch depends on the number of joints and starts from random weights, every other layer is copied",
+    "result": "outputs/coco/weights/last.pt (not best.pt: it is selected on the whole val2017, which has several persons per image)"
+  },
+  "name": "coco",
+  "model": "yolo26l-pose.yaml",
+  "pretrained": "yolo26l-pose.pt",
+  "dataset": {
+    "type": "coco",
+    "root": "../data/coco",
+    "out": "../data/yolo/coco"
+  },
+  "ultra": {
+    "epochs": 100,
+    "patience": 0,
+    "save_period": 10,
+    "batch": 64,
+    "imgsz": 640,
+    "optimizer": "MuSGD",
+    "lr0": 0.00125,
+    "lrf": 0.5,
+    "weight_decay": 0.0007,
+    "warmup_epochs": 1,
+    "close_mosaic": 5,
+    "pose": 24,
+    "kobj": 4.0,
+    "scale": 0.9,
+    "mixup": 0.15,
+    "workers": 8
+  }
+}

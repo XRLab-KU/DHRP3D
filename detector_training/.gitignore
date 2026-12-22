@@ -1,0 +1,2 @@
+# weights that Ultralytics downloads for its AMP check
+*.pt

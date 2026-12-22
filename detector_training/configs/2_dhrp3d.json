@@ -1,0 +1,51 @@
+{
+  "_README": {
+    "what": "Stage 2: fine-tuning on the DHRP3D training set. This is the training of the released detector.pt",
+    "run": "python prepare_data.py -config configs/2_dhrp3d.json, then python train.py -config configs/2_dhrp3d.json",
+    "pretrained": "the result of stage 1: the provided detector_init.pt, or outputs/coco/weights/last.pt",
+    "dataset": "root: image folder and jsons; out: where the Ultralytics dataset is written; bbox_pad: [x, y] scale of the joint extent that gives the robot box; skip_missing: true = train without the images that are not on disk (e.g. removed YouTube videos), false = stop",
+    "result": "outputs/dhrp3d/weights/last.pt. The val split is only monitored: do not use best.pt, it is selected on the test set"
+  },
+  "name": "dhrp3d",
+  "model": "yolo26l-pose.yaml",
+  "pretrained": "../pretrained_models/detector_init.pt",
+  "dataset": {
+    "type": "dhrp3d",
+    "root": "../data/DHRP3D_dataset",
+    "out": "../data/yolo/dhrp3d",
+    "train": "detector_train.json",
+    "val": "test.json",
+    "bbox_pad": [1.35, 1.5],
+    "skip_missing": false
+  },
+  "ultra": {
+    "epochs": 210,
+    "patience": 0,
+    "save_period": 10,
+    "batch": 64,
+    "imgsz": 640,
+    "optimizer": "MuSGD",
+    "lr0": 0.00125,
+    "lrf": 0.5,
+    "weight_decay": 0.0007,
+    "warmup_epochs": 1,
+    "pose": 24,
+    "kobj": 4.0,
+    "workers": 8,
+    "mosaic": 0.0,
+    "close_mosaic": 0,
+    "mixup": 0.0,
+    "cutmix": 0.0,
+    "fliplr": 0.5,
+    "flipud": 0.0,
+    "degrees": 30.0,
+    "scale": 0.5,
+    "translate": 0.1,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "hsv_h": 0.015,
+    "hsv_s": 0.3,
+    "hsv_v": 0.3,
+    "bgr": 0.0
+  }
+}

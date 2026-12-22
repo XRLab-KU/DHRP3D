@@ -193,6 +193,18 @@ Outputs go to `outputs/train/<YYYYMMDD_HHMMSS>/`:
 
 To run inference with a trained checkpoint, pass `-ckpt <checkpoint>`.
 
+## Detector Training
+
+`detector_training/` holds the training code of the robot detector (`detector.pt`, YOLO26-L pose with 16 joints). It uses the
+images of the [Dataset](#dataset), images without a robot as negative samples, and its own annotation file. Its
+[README](detector_training/README.md) explains the additional data and how to train.
+
+```Bash
+cd detector_training
+python prepare_data.py -config configs/2_dhrp3d.json
+python train.py -config configs/2_dhrp3d.json -device 0
+```
+
 ## Evaluation
 
 Both evaluations run the detector and the 3D pose estimator on every image or frame. The evaluation code is in
